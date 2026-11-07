@@ -1,12 +1,19 @@
 import type { Department } from "../types/department";
 import type { Employee } from "../types/employee";
-import { Guid } from "guid-typescript";
-import { departmentData } from "../../../backend/src/data/departments";
 
-let departments: Department[] = [...departmentData];
+const baseUrl = import.meta.env.VITE_API_BASE_URL;
+const endpoint = `${baseUrl}/api/v1/employees`;
 
-export function getDepartments(): Department[] {
-  return departments;
+async function readJson<T>(response: Response): Promise<T> {
+  if (!response.ok) {
+    throw new Error(`API error: ${response.status}`);
+  }
+  return (await response.json()) as T;
+}
+
+export async function getDepartments(): Promise<Department[]> {
+  const response = await fetch(endpoint);
+  return readJson<Department[]>(response);
 }
 
 export async function createEmployee(
@@ -14,17 +21,16 @@ export async function createEmployee(
   lastName: string,
   departmentName: string
 ): Promise<Employee> {
-  const department = departments.find((d) => d.name === departmentName);
-  if (!department) {
-    throw new Error("Department not found");
+  const response = await fetch(endpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ firstName, lastName, departmentName }),
+  });
+
+  if (response.status === 400) {
+    const { errors } = (await response.json()) as { errors: string[] };
+    throw new Error(errors.join(", "));
   }
 
-  const newEmployee: Employee = {
-    id: Guid.create().toString(),
-    firstName,
-    lastName,
-  };
-
-  department.employees.push(newEmployee);
-  return newEmployee;
+  return readJson<Employee>(response);
 }

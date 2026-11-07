@@ -12,26 +12,14 @@ export async function createEmployee(
   lastName: string,
   departmentName: string
 ): Promise<CreateEmployeeResult> {
-  const errors: string[] = [];
-
-  if (firstName.trim().length < 3) {
-    errors.push("First names must have at least three characters.");
+  try {
+    const employee = await EmployeeRepo.createEmployee(
+      firstName,
+      lastName,
+      departmentName
+    );
+    return { success: true, errors: [], employee };
+  } catch (err) {
+    return { success: false, errors: [`${err instanceof Error ? err.message : err}`] };
   }
-
-  const departments = EmployeeRepo.getDepartments();
-  const department = departments.find((d) => d.name === departmentName);
-  if (!department) {
-    errors.push("Employee must be in an existing department.");
-  }
-
-  if (errors.length > 0) {
-    return { success: false, errors };
-  }
-
-  const employee = await EmployeeRepo.createEmployee(
-    firstName,
-    lastName,
-    departmentName
-  );
-  return { success: true, errors: [], employee };
 }

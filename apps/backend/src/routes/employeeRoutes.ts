@@ -1,6 +1,6 @@
 import { Router } from "express";
 import * as EmployeeController from "../controllers/employeeController";
-import { validateCreateEmployee } from "../validation/employeeValidation";
+import { validateCreateEmployee } from "../validations/employeeValidation";
 
 const router = Router();
 

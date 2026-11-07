@@ -12,23 +12,10 @@ export async function createRole(
   firstName: string,
   lastName: string
 ): Promise<CreateRoleResult> {
-  const errors: string[] = [];
-
-  if (firstName.trim().length < 3) {
-    errors.push("First names must have at least three characters.");
+  try {
+    const role = await RoleRepo.createRole(title, firstName, lastName);
+    return { success: true, errors: [], role };
+  } catch (err) {
+    return { success: false, errors: [`${err instanceof Error ? err.message : err}`] };
   }
-
-  const roles = RoleRepo.getRoles();
-  const role = roles.find((r) => r.title === title);
-
-  if (role && role.employee) {
-    errors.push("Role is already occupied.");
-  }
-
-  if (errors.length > 0) {
-    return { success: false, errors };
-  }
-
-  const updatedRole = await RoleRepo.createRole(title, firstName, lastName);
-  return { success: true, errors: [], role: updatedRole };
 }

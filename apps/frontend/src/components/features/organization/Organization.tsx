@@ -3,11 +3,10 @@ import { AddRoleForm } from "./AddRoleForm";
 import styles from "../Features.module.css";
 
 export function Organization() {
-  const { roles, error, refresh } = useRoles();
+  const { roles, error, loading, refresh } = useRoles();
 
-  if (error) {
-    return <p className={styles.error}>{error}</p>;
-  }
+  if (loading) return <p>Loading organization…</p>;
+  if (error) return <p className={styles.error}>{error}</p>;
 
   return (
     <>

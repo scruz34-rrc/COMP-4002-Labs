@@ -1,11 +1,18 @@
-import { roleData } from "../../../backend/src/data/roles";
 import type { Role } from "../types/role";
-import { Guid } from "guid-typescript";
 
-let roles: Role[] = [...roleData];
+const baseUrl = import.meta.env.VITE_API_BASE_URL;
+const endpoint = `${baseUrl}/api/v1/roles`;
 
-export function getRoles(): Role[] {
-  return roles;
+async function readJson<T>(response: Response): Promise<T> {
+  if (!response.ok) {
+    throw new Error(`API error: ${response.status}`);
+  }
+  return (await response.json()) as T;
+}
+
+export async function getRoles(): Promise<Role[]> {
+  const response = await fetch(endpoint);
+  return readJson<Role[]>(response);
 }
 
 export async function createRole(
@@ -13,30 +20,16 @@ export async function createRole(
   firstName: string,
   lastName: string
 ): Promise<Role> {
-  const existing = roles.find((r) => r.title === title);
+  const response = await fetch(endpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ title, firstName, lastName }),
+  });
 
-  if (existing) {
-    if (existing.employee) {
-      throw new Error("Role is already occupied");
-    }
-    existing.employee = {
-      id: Guid.create().toString(),
-      firstName,
-      lastName,
-    };
-    return existing;
+  if (response.status === 400) {
+    const { errors } = (await response.json()) as { errors: string[] };
+    throw new Error(errors.join(", "));
   }
 
-  const newRole: Role = {
-    id: Guid.create().toString(),
-    title,
-    employee: {
-      id: Guid.create().toString(),
-      firstName,
-      lastName,
-    },
-  };
-
-  roles.push(newRole);
-  return newRole;
+  return readJson<Role>(response);
 }

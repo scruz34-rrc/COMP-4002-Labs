@@ -35,11 +35,5 @@ export function useRoleForm() {
     return result;
   };
 
-  return {
-    titleInput,
-    firstNameInput,
-    lastNameInput,
-    formErrors,
-    handleSubmit,
-  };
+  return { titleInput, firstNameInput, lastNameInput, formErrors, handleSubmit };
 }
