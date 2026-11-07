@@ -1,4 +1,4 @@
-import { roleData } from "../data/roles";
+import { roleData } from "../../../backend/src/data/roles";
 import type { Role } from "../types/role";
 import { Guid } from "guid-typescript";
 

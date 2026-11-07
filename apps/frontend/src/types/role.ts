@@ -1,7 +1,3 @@
-import type { Employee } from "./employee";
-
-export interface Role {
-    id: string;
-    title: string;
-    employee?: Employee;
-}
+export type {
+    Role
+} from "../../../../shared/types/role";

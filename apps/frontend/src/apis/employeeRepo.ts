@@ -1,7 +1,7 @@
 import type { Department } from "../types/department";
 import type { Employee } from "../types/employee";
 import { Guid } from "guid-typescript";
-import { departmentData } from "../data/departments";
+import { departmentData } from "../../../backend/src/data/departments";
 
 let departments: Department[] = [...departmentData];
 

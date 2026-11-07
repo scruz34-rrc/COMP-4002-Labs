@@ -1,7 +1,3 @@
-import type { Employee } from "./employee";
-
-export interface Department {
-    id: string;
-    name: string,
-    employees: Employee[]
-}
+export type {
+    Department
+} from "../../../../shared/types/department";
