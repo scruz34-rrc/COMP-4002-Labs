@@ -1,29 +1,44 @@
-import type { Department } from "../types/department";
-import type { Employee as EmployeeType } from "../types/employee";
-import { Guid } from "guid-typescript";
-import { departmentData } from "../data/departments";
+import { prisma } from "../db/prisma";
+import type { Department } from "../../../../shared/types/department";
+import type { Employee } from "../../../../shared/types/employee";
 
-let departments: Department[] = [...departmentData];
+export async function getDepartments(): Promise<Department[]> {
+  const rows = await prisma.department.findMany({
+    include: { employees: true },
+  });
 
-export function getDepartments(): Department[] {
-  return departments;
+  return rows.map((d) => ({
+    id: d.id,
+    name: d.name,
+    employees: d.employees.map((e) => ({
+      id: e.id,
+      firstName: e.firstName,
+      lastName: e.lastName ?? undefined,
+    })),
+  }));
 }
 
 export async function createEmployee(
   firstName: string,
   lastName: string,
   departmentName: string
-): Promise<EmployeeType> {
-  const department = departments.find((d) => d.name === departmentName);
-  if (!department) {
-    throw new Error("Department not found");
-  }
+): Promise<Employee> {
+  const department = await prisma.department.findUnique({
+    where: { name: departmentName },
+  });
+  if (!department) throw new Error("Department not found");
 
-  const newEmployee: EmployeeType = {
-    id: Guid.create().toString(),
-    firstName,
-    lastName,
+  const row = await prisma.employee.create({
+    data: {
+      firstName,
+      lastName: lastName || null,
+      departmentId: department.id,
+    },
+  });
+
+  return {
+    id: row.id,
+    firstName: row.firstName,
+    lastName: row.lastName ?? undefined,
   };
-  department.employees.push(newEmployee);
-  return newEmployee;
 }

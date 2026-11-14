@@ -1,5 +1,5 @@
 import * as EmployeeRepo from "../repositories/employeeRepo";
-import type { Employee } from "../types/employee";
+import type { Employee } from "../../../../shared/types/employee";
 
 export interface CreateEmployeeResult {
   success: boolean;
@@ -18,7 +18,7 @@ export async function createEmployee(
     errors.push("First names must have at least three characters.");
   }
 
-  const departments = EmployeeRepo.getDepartments();
+  const departments = await EmployeeRepo.getDepartments();
   if (!departments.some((d) => d.name === departmentName)) {
     errors.push("Employee must be in an existing department.");
   }
@@ -27,10 +27,17 @@ export async function createEmployee(
     return { success: false, errors };
   }
 
-  const employee = await EmployeeRepo.createEmployee(
-    firstName,
-    lastName,
-    departmentName
-  );
-  return { success: true, errors: [], employee };
+  try {
+    const employee = await EmployeeRepo.createEmployee(
+      firstName,
+      lastName,
+      departmentName
+    );
+    return { success: true, errors: [], employee };
+  } catch (err) {
+    return {
+      success: false,
+      errors: [err instanceof Error ? err.message : String(err)],
+    };
+  }
 }

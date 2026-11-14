@@ -1,11 +1,20 @@
-import type { Role } from "../types/role";
-import { Guid } from "guid-typescript";
-import { roleData } from "../data/roles";
+import { prisma } from "../db/prisma";
+import type { Role } from "../../../../shared/types/role";
 
-let roles: Role[] = [...roleData];
+export async function getRoles(): Promise<Role[]> {
+  const rows = await prisma.role.findMany({ include: { employee: true } });
 
-export function getRoles(): Role[] {
-  return roles;
+  return rows.map((r) => ({
+    id: r.id,
+    title: r.title,
+    employee: r.employee
+      ? {
+          id: r.employee.id,
+          firstName: r.employee.firstName,
+          lastName: r.employee.lastName ?? undefined,
+        }
+      : undefined,
+  }));
 }
 
 export async function createRole(
@@ -13,29 +22,36 @@ export async function createRole(
   firstName: string,
   lastName: string
 ): Promise<Role> {
-  const existing = roles.find((r) => r.title === title);
+  const existing = await prisma.role.findUnique({
+    where: { title },
+    include: { employee: true },
+  });
 
-  if (existing) {
-    if (existing.employee) {
-      throw new Error("Role is already occupied");
-    }
-    existing.employee = {
-      id: Guid.create().toString(),
+  if (existing?.employee) throw new Error("Role is already occupied");
+
+  const role = existing ?? (await prisma.role.create({ data: { title } }));
+
+  const dept = await prisma.department.findUnique({
+    where: { name: "Administration" },
+  });
+  if (!dept) throw new Error("Default department 'Administration' not found");
+
+  const emp = await prisma.employee.create({
+    data: {
       firstName,
-      lastName,
-    };
-    return existing;
-  }
+      lastName: lastName || null,
+      departmentId: dept.id,
+      roleId: role.id,
+    },
+  });
 
-  const newRole: Role = {
-    id: Guid.create().toString(),
-    title,
+  return {
+    id: role.id,
+    title: role.title,
     employee: {
-      id: Guid.create().toString(),
-      firstName,
-      lastName,
+      id: emp.id,
+      firstName: emp.firstName,
+      lastName: emp.lastName ?? undefined,
     },
   };
-  roles.push(newRole);
-  return newRole;
 }

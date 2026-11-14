@@ -1,9 +1,7 @@
 import "dotenv/config";
-import { PrismaClient } from "@prisma/client";
+import { prisma } from "../src/db/prisma";
 import departments from "./data/departments.json" with { type: "json" };
 import roles from "./data/roles.json" with { type: "json" };
-
-const prisma = new PrismaClient();
 
 type DepartmentSeed = {
   name: string;

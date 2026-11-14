@@ -8,7 +8,8 @@ export async function getRoles(
   next: NextFunction
 ) {
   try {
-    res.status(200).json(RoleRepo.getRoles());
+    const roles = await RoleRepo.getRoles();
+    res.status(200).json(roles);
   } catch (err) {
     next(err);
   }
@@ -22,12 +23,10 @@ export async function createRole(
   try {
     const { title, firstName, lastName } = req.body;
     const result = await RoleService.createRole(title, firstName, lastName);
-
     if (!result.success) {
       res.status(400).json({ errors: result.errors });
       return;
     }
-
     res.status(201).json(result.role);
   } catch (err) {
     next(err);

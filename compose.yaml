@@ -1,0 +1,14 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: full-stack-lab
+      POSTGRES_PASSWORD: full-stack-lab-password
+      POSTGRES_DB: full-stack-lab
+    ports:
+      - "5433:5432"
+    volumes:
+      - fsdata:/var/lib/postgresql/data
+
+volumes:
+  fsdata:

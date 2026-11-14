@@ -1,5 +1,5 @@
 import * as RoleRepo from "../repositories/roleRepo";
-import type { Role } from "../types/role";
+import type { Role } from "../../../../shared/types/role";
 
 export interface CreateRoleResult {
   success: boolean;
@@ -18,7 +18,7 @@ export async function createRole(
     errors.push("First names must have at least three characters.");
   }
 
-  const roles = RoleRepo.getRoles();
+  const roles = await RoleRepo.getRoles();
   const role = roles.find((r) => r.title === title);
   if (role && role.employee) {
     errors.push("Role is already occupied.");
@@ -28,6 +28,13 @@ export async function createRole(
     return { success: false, errors };
   }
 
-  const updatedRole = await RoleRepo.createRole(title, firstName, lastName);
-  return { success: true, errors: [], role: updatedRole };
+  try {
+    const updatedRole = await RoleRepo.createRole(title, firstName, lastName);
+    return { success: true, errors: [], role: updatedRole };
+  } catch (err) {
+    return {
+      success: false,
+      errors: [err instanceof Error ? err.message : String(err)],
+    };
+  }
 }

@@ -8,7 +8,8 @@ export async function getDepartments(
   next: NextFunction
 ) {
   try {
-    res.status(200).json(EmployeeRepo.getDepartments());
+    const departments = await EmployeeRepo.getDepartments();
+    res.status(200).json(departments);
   } catch (err) {
     next(err);
   }
@@ -26,12 +27,10 @@ export async function createEmployee(
       lastName,
       departmentName
     );
-
     if (!result.success) {
       res.status(400).json({ errors: result.errors });
       return;
     }
-
     res.status(201).json(result.employee);
   } catch (err) {
     next(err);
