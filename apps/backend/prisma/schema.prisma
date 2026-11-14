@@ -1,0 +1,31 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Department {
+  id        String     @id @default(uuid())
+  name      String     @unique
+  employees Employee[]
+}
+
+model Role {
+  id       String     @id @default(uuid())
+  title    String     @unique
+  employee Employee?
+}
+
+model Employee {
+  id           String     @id @default(uuid())
+  firstName    String
+  lastName     String?
+  departmentId String
+  department   Department @relation(fields: [departmentId], references: [id])
+  roleId       String?    @unique
+  role         Role?      @relation(fields: [roleId], references: [id])
+
+  @@index([departmentId])
+}
