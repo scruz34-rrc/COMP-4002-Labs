@@ -5,6 +5,7 @@ import morgan from "morgan";
 import type { Request, Response, NextFunction } from "express";
 import employeeRoutes from "./routes/employeeRoutes";
 import roleRoutes from "./routes/roleRoutes";
+import { clerkMiddleware } from "@clerk/express";
 
 const frontendUrl = process.env.FRONTEND_URL;
 if (!frontendUrl) {
@@ -14,7 +15,15 @@ if (!frontendUrl) {
 const app = express();
 
 app.use(morgan("combined"));
-app.use(cors({ origin: frontendUrl }));
+app.use(
+  cors({
+    origin: frontendUrl,
+    allowedHeaders: ["Content-Type", "Authorization"],
+  })
+);
+app.use(express.json());
+
+app.use(clerkMiddleware({ authorizedParties: [frontendUrl] }));
 app.use(express.json());
 
 app.get("/", (_req, res) => {
