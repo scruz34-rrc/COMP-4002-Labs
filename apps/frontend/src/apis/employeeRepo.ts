@@ -19,13 +19,21 @@ export async function getDepartments(): Promise<Department[]> {
 export async function createEmployee(
   firstName: string,
   lastName: string,
-  departmentName: string
+  departmentName: string,
+  sessionToken: string
 ): Promise<Employee> {
   const response = await fetch(endpoint, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${sessionToken}`,
+    },
     body: JSON.stringify({ firstName, lastName, departmentName }),
   });
+
+  if (response.status === 401) {
+    throw new Error("You must be signed in to do that.");
+  }
 
   if (response.status === 400) {
     const { errors } = (await response.json()) as { errors: string[] };

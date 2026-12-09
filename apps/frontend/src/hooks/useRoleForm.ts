@@ -1,9 +1,12 @@
 import { useState } from "react";
+import { useAuth } from "@clerk/react";
 import { useFormInput } from "./useFormInput";
 import * as RoleService from "../services/roleService";
 import type { CreateRoleResult } from "../services/roleService";
 
 export function useRoleForm() {
+  // getToken returns the signed-in user's session token (or null)
+  const { getToken } = useAuth();
   const titleInput = useFormInput("");
   const firstNameInput = useFormInput("");
   const lastNameInput = useFormInput("");
@@ -15,10 +18,12 @@ export function useRoleForm() {
     e.preventDefault();
     setFormErrors([]);
 
+    const sessionToken = await getToken();
     const result = await RoleService.createRole(
       titleInput.value,
       firstNameInput.value,
-      lastNameInput.value
+      lastNameInput.value,
+      sessionToken
     );
 
     if (result.success) {

@@ -23,9 +23,17 @@
 }
 
 .nav {
-    text-align: center;
+    display: flex;
+    justify-content: center;
+    align-items: center;
 
     & > a {
         padding: 0 2rem;
     }
+}
+
+.user {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
 }

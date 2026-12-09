@@ -18,13 +18,21 @@ export async function getRoles(): Promise<Role[]> {
 export async function createRole(
   title: string,
   firstName: string,
-  lastName: string
+  lastName: string,
+  sessionToken: string
 ): Promise<Role> {
   const response = await fetch(endpoint, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${sessionToken}`,
+    },
     body: JSON.stringify({ title, firstName, lastName }),
   });
+
+  if (response.status === 401) {
+    throw new Error("You must be signed in to do that.");
+  }
 
   if (response.status === 400) {
     const { errors } = (await response.json()) as { errors: string[] };

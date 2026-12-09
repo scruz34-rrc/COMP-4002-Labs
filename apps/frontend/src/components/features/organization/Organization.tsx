@@ -1,5 +1,7 @@
+import { Show } from "@clerk/react";
 import { useRoles } from "../../../hooks/useRoles";
 import { AddRoleForm } from "./AddRoleForm";
+import { SignInPrompt } from "../../common/sign-in-prompt/SignInPrompt";
 import styles from "../Features.module.css";
 
 export function Organization() {
@@ -26,7 +28,9 @@ export function Organization() {
         </table>
       </section>
 
-      <AddRoleForm onRoleAdded={refresh} />
+      <Show when="signed-in" fallback={<SignInPrompt action="add roles" />}>
+        <AddRoleForm onRoleAdded={refresh} />
+      </Show>
     </>
   );
 }
