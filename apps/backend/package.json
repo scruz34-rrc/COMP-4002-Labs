@@ -2,12 +2,14 @@
   "name": "@lab/backend",
   "version": "1.0.0",
   "private": true,
-  "type": "module",
   "prisma": {
     "seed": "tsx prisma/seed.ts"
   },
   "scripts": {
-    "dev": "tsx watch src/server.ts"
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc",
+    "vercel-build": "prisma migrate deploy --config prisma7.config.ts && prisma db seed --config prisma7.config.ts && npm run build",
+    "postinstall": "prisma generate --config prisma7.config.ts"
   },
   "dependencies": {
     "@clerk/express": "^2.1.106",
