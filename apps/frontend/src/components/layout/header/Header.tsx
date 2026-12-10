@@ -1,7 +1,8 @@
 import pixellRiverLogo from "./pixell-river-logo.svg"
 import styles from "./Header.module.css";
 import { NavLink } from "react-router-dom";
-import { Show, SignInButton, UserButton } from "@clerk/react";
+import { OrganizationSwitcher, Show, SignInButton, UserButton } from "@clerk/react";
+import { ADMIN_ROLE } from "../../../auth/roles";
 
 export function Header() {
     return(
@@ -38,6 +39,10 @@ export function Header() {
                         </SignInButton>
                     </Show>
                     <Show when="signed-in">
+                        <OrganizationSwitcher />
+                        <Show when={{ role: ADMIN_ROLE }}>
+                            <span className={styles.badge}>Admin</span>
+                        </Show>
                         <UserButton />
                     </Show>
                 </span>

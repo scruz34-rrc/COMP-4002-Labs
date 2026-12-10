@@ -10,6 +10,29 @@ async function readJson<T>(response: Response): Promise<T> {
   return (await response.json()) as T;
 }
 
+async function throwIfError(response: Response): Promise<void> {
+  if (response.ok) return;
+
+  if (response.status === 401) {
+    throw new Error("You must be signed in to do that.");
+  }
+  if (response.status === 403) {
+    throw new Error("Only administrators can do that.");
+  }
+
+  const body = (await response.json().catch(() => null)) as
+    | { errors?: string[] }
+    | null;
+  throw new Error(body?.errors?.join(", ") ?? `API error: ${response.status}`);
+}
+
+function authHeaders(sessionToken: string) {
+  return {
+    "Content-Type": "application/json",
+    Authorization: `Bearer ${sessionToken}`,
+  };
+}
+
 export async function getRoles(): Promise<Role[]> {
   const response = await fetch(endpoint);
   return readJson<Role[]>(response);
@@ -40,4 +63,16 @@ export async function createRole(
   }
 
   return readJson<Role>(response);
+}
+
+// admin only
+export async function deleteRole(
+  id: string,
+  sessionToken: string
+): Promise<void> {
+  const response = await fetch(`${endpoint}/${id}`, {
+    method: "DELETE",
+    headers: authHeaders(sessionToken),
+  });
+  await throwIfError(response);
 }

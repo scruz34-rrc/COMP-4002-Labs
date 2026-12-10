@@ -4,6 +4,7 @@ import { useFormInput } from "../../../hooks/useFormInput";
 import * as EmployeeService from "../../../services/employeeService";
 import * as EmployeeRepo from "../../../apis/employeeRepo";
 import type { Department } from "../../../types/department";
+import { EmployeeListItem } from "./EmployeeListItem";
 import { SignInPrompt } from "../../common/sign-in-prompt/SignInPrompt";
 import styles from "../Features.module.css";
 
@@ -20,7 +21,7 @@ export function Employees() {
 
   const refreshDepartments = useCallback(async () => {
     try {
-      const data = await EmployeeRepo.getDepartments();   // ← await
+      const data = await EmployeeRepo.getDepartments();
       setDepartments(data);
       setLoadError(undefined);
     } catch (err) {
@@ -37,7 +38,6 @@ export function Employees() {
   const handleEmployeeSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormErrors([]);
-    // the session token authenticates this request in the back-end
     const sessionToken = await getToken();
     const result = await EmployeeService.createEmployee(
       firstNameInput.value,
@@ -46,7 +46,7 @@ export function Employees() {
       sessionToken
     );
     if (result.success) {
-      await refreshDepartments();                         // ← await
+      await refreshDepartments();
       firstNameInput.setValue("");
       lastNameInput.setValue("");
       departmentInput.setValue("");
@@ -57,7 +57,7 @@ export function Employees() {
     }
   };
 
-  if (loading) return <p>Loading departments…</p>;         // ← guard
+  if (loading) return <p>Loading departments…</p>;
   if (loadError) return <p className={styles.error}>{loadError}</p>;
 
   return (
@@ -69,14 +69,19 @@ export function Employees() {
             <h2>{d.name}</h2>
             <ul className={styles.employees}>
               {d.employees.map((e) => (
-                <li key={e.id}>{e.firstName} {e.lastName}</li>
+                <EmployeeListItem
+                  key={e.id}
+                  employee={e}
+                  departmentName={d.name}
+                  departments={departments}
+                  onChanged={refreshDepartments}
+                />
               ))}
             </ul>
           </section>
         ))}
       </section>
 
-      {/* anonymous users can view employees, but only signed-in users can add them */}
       <Show when="signed-in" fallback={<SignInPrompt action="add employees" />}>
         <section className={styles.input}>
           <h2>Add New Employee</h2>

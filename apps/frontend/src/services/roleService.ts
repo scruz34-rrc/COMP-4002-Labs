@@ -23,3 +23,18 @@ export async function createRole(
     return { success: false, errors: [`${err instanceof Error ? err.message : err}`] };
   }
 }
+
+export async function deleteRole(
+  id: string,
+  sessionToken: string | null
+): Promise<{ success: boolean; errors: string[] }> {
+  if (!sessionToken) {
+    return { success: false, errors: ["You must be signed in to delete roles."] };
+  }
+  try {
+    await RoleRepo.deleteRole(id, sessionToken);
+    return { success: true, errors: [] };
+  } catch (err) {
+    return { success: false, errors: [`${err instanceof Error ? err.message : err}`] };
+  }
+}

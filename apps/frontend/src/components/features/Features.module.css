@@ -31,3 +31,23 @@
         background-color: lightgray;
     }
 }
+
+.adminActions {
+    margin-left: 1rem;
+
+    & button {
+        margin-left: 0.5rem;
+        font-size: 0.8em;
+    }
+}
+
+.danger {
+    color: darkred;
+}
+
+.inlineForm {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+}

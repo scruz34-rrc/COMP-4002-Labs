@@ -28,3 +28,41 @@ export async function createEmployee(
     return { success: false, errors: [`${err instanceof Error ? err.message : err}`] };
   }
 }
+
+export interface EmployeeActionResult {
+  success: boolean;
+  errors: string[];
+}
+
+export async function updateEmployee(
+  id: string,
+  firstName: string,
+  lastName: string,
+  departmentName: string,
+  sessionToken: string | null
+): Promise<EmployeeActionResult> {
+  if (!sessionToken) {
+    return { success: false, errors: ["You must be signed in to edit employees."] };
+  }
+  try {
+    await EmployeeRepo.updateEmployee(id, firstName, lastName, departmentName, sessionToken);
+    return { success: true, errors: [] };
+  } catch (err) {
+    return { success: false, errors: [`${err instanceof Error ? err.message : err}`] };
+  }
+}
+
+export async function deleteEmployee(
+  id: string,
+  sessionToken: string | null
+): Promise<EmployeeActionResult> {
+  if (!sessionToken) {
+    return { success: false, errors: ["You must be signed in to delete employees."] };
+  }
+  try {
+    await EmployeeRepo.deleteEmployee(id, sessionToken);
+    return { success: true, errors: [] };
+  } catch (err) {
+    return { success: false, errors: [`${err instanceof Error ? err.message : err}`] };
+  }
+}
