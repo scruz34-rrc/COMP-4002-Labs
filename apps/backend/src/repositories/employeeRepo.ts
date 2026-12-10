@@ -42,3 +42,38 @@ export async function createEmployee(
     lastName: row.lastName ?? undefined,
   };
 }
+
+export async function updateEmployee(
+  id: string,
+  firstName: string,
+  lastName: string,
+  departmentName: string
+): Promise<Employee | null> {
+  const existing = await prisma.employee.findUnique({ where: { id } });
+  if (!existing) return null;
+
+  const department = await prisma.department.findUnique({
+    where: { name: departmentName },
+  });
+  if (!department) throw new Error("Department not found");
+
+  const row = await prisma.employee.update({
+    where: { id },
+    data: {
+      firstName,
+      lastName: lastName || null,
+      departmentId: department.id,
+    },
+  });
+
+  return {
+    id: row.id,
+    firstName: row.firstName,
+    lastName: row.lastName ?? undefined,
+  };
+}
+
+export async function deleteEmployee(id: string): Promise<boolean> {
+  const { count } = await prisma.employee.deleteMany({ where: { id } });
+  return count > 0;
+}

@@ -22,3 +22,5 @@ export function validateCreateEmployee(
   req.body = result.data;
   next();
 }
+
+export const validateUpdateEmployee = validateCreateEmployee;

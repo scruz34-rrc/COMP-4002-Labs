@@ -36,3 +36,47 @@ export async function createEmployee(
     next(err);
   }
 }
+
+export async function updateEmployee(
+  req: Request<{ id: string }>,
+  res: Response,
+  next: NextFunction
+) {
+  try {
+    const { firstName, lastName, departmentName } = req.body;
+    const result = await EmployeeService.updateEmployee(
+      req.params.id,
+      firstName,
+      lastName,
+      departmentName
+    );
+    if (result.notFound) {
+      res.status(404).json({ errors: result.errors });
+      return;
+    }
+    if (!result.success) {
+      res.status(400).json({ errors: result.errors });
+      return;
+    }
+    res.status(200).json(result.employee);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function deleteEmployee(
+  req: Request<{ id: string }>,
+  res: Response,
+  next: NextFunction
+) {
+  try {
+    const deleted = await EmployeeRepo.deleteEmployee(req.params.id);
+    if (!deleted) {
+      res.status(404).json({ errors: ["Employee not found."] });
+      return;
+    }
+    res.status(204).send();
+  } catch (err) {
+    next(err);
+  }
+}

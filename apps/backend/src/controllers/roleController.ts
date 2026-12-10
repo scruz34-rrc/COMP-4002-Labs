@@ -32,3 +32,20 @@ export async function createRole(
     next(err);
   }
 }
+
+export async function deleteRole(
+  req: Request<{ id: string }>,
+  res: Response,
+  next: NextFunction
+) {
+  try {
+    const deleted = await RoleRepo.deleteRole(req.params.id);
+    if (!deleted) {
+      res.status(404).json({ errors: ["Role not found."] });
+      return;
+    }
+    res.status(204).send();
+  } catch (err) {
+    next(err);
+  }
+}

@@ -1,12 +1,22 @@
 import { Router } from "express";
 import * as EmployeeController from "../controllers/employeeController";
-import { validateCreateEmployee } from "../validations/employeeValidation";
-import { requireSignedIn } from "../middleware/requireSignIn";
+import {
+  validateCreateEmployee,
+  validateUpdateEmployee,
+} from "../validations/employeeValidation";
+import { requireSignIn } from "../middleware/requireSignIn";
+import { requireRole, ADMIN_ROLE } from "../middleware/requireRole";
 
 const router = Router();
 
+// anyone can view
 router.get("/", EmployeeController.getDepartments);
-router.post("/", validateCreateEmployee, EmployeeController.createEmployee);
-router.post("/", requireSignedIn, validateCreateEmployee, EmployeeController.createEmployee);
+
+// any signed-in user can add
+router.post("/", requireSignIn, validateCreateEmployee, EmployeeController.createEmployee);
+
+// only administrators can edit or delete
+router.put("/:id", requireRole(ADMIN_ROLE), validateUpdateEmployee, EmployeeController.updateEmployee);
+router.delete("/:id", requireRole(ADMIN_ROLE), EmployeeController.deleteEmployee);
 
 export default router;

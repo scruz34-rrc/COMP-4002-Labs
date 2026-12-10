@@ -55,3 +55,8 @@ export async function createRole(
     },
   };
 }
+
+export async function deleteRole(id: string): Promise<boolean> {
+  const { count } = await prisma.role.deleteMany({ where: { id } });
+  return count > 0;
+}

@@ -7,11 +7,18 @@ export interface CreateEmployeeResult {
   employee?: Employee;
 }
 
-export async function createEmployee(
+export interface UpdateEmployeeResult {
+  success: boolean;
+  notFound?: boolean;
+  errors: string[];
+  employee?: Employee;
+}
+
+// business rules shared by create and update
+async function validateEmployee(
   firstName: string,
-  lastName: string,
   departmentName: string
-): Promise<CreateEmployeeResult> {
+): Promise<string[]> {
   const errors: string[] = [];
 
   if (firstName.trim().length < 3) {
@@ -23,6 +30,15 @@ export async function createEmployee(
     errors.push("Employee must be in an existing department.");
   }
 
+  return errors;
+}
+
+export async function createEmployee(
+  firstName: string,
+  lastName: string,
+  departmentName: string
+): Promise<CreateEmployeeResult> {
+  const errors = await validateEmployee(firstName, departmentName);
   if (errors.length > 0) {
     return { success: false, errors };
   }
@@ -40,4 +56,27 @@ export async function createEmployee(
       errors: [err instanceof Error ? err.message : String(err)],
     };
   }
+}
+
+export async function updateEmployee(
+  id: string,
+  firstName: string,
+  lastName: string,
+  departmentName: string
+): Promise<UpdateEmployeeResult> {
+  const errors = await validateEmployee(firstName, departmentName);
+  if (errors.length > 0) {
+    return { success: false, errors };
+  }
+
+  const employee = await EmployeeRepo.updateEmployee(
+    id,
+    firstName,
+    lastName,
+    departmentName
+  );
+  if (!employee) {
+    return { success: false, notFound: true, errors: ["Employee not found."] };
+  }
+  return { success: true, errors: [], employee };
 }
